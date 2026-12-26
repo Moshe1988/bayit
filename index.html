@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>מוניטור הבית</title>
+<meta property="og:title" content="מוניטור הבית">
+<meta property="og:description" content="כניסה לאורחים, רק ב-Wi-Fi של הבית">
+<style>
+body{font:17px/1.5 system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center}
+main{max-width:340px;padding:24px;text-align:center}
+h1{font-size:22px;margin:0 0 8px}p{margin:0 0 20px}
+a{display:block;padding:14px;border-radius:12px;background:#2257c9;color:#fff;text-decoration:none;font-weight:600}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1 id="t">מעביר למוניטור הבית…</h1>
+<p id="p">לא נפתח? צריך להיות מחוברים ל-Wi-Fi של הבית, ואז ללחוץ:</p>
+<a id="go" rel="noreferrer" hidden>כניסה</a>
+</main>
+<script>
+// היעד קבוע. מהקישור נלקח רק המפתח, שנמצא אחרי # ולכן לא נשלח ל-GitHub.
+const HOME = 'http://10.0.0.48:8123/local/dashboard/index.html';
+const $ = id => document.getElementById(id);
+function run() {
+  const m = /^#k=([A-Za-z0-9_-]{16,128})$/.exec(location.hash);
+  $('go').hidden = !m;
+  if (!m) { $('t').textContent = 'הקישור לא שלם'; $('p').textContent = 'כדאי לבקש שישלחו אותו שוב.'; return; }
+  const url = `${HOME}?v=${Date.now()}#k=${m[1]}`;
+  $('go').href = url;
+  const nav = performance.getEntriesByType('navigation')[0];
+  if (nav && nav.type === 'back_forward') { $('t').textContent = 'מוניטור הבית'; return; }
+  setTimeout(() => { location.href = url; }, 300);
+}
+addEventListener('hashchange', run);
+run();
+</script>
+</body>
+</html>
